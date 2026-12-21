@@ -19,14 +19,19 @@ class SAC_ReplayBuffer:
         self.obs2_buf = np.zeros(SAC_ReplayBuffer.combined_shape(size, obs_dim), dtype=np.float32)
         self.act_buf = np.zeros(SAC_ReplayBuffer.combined_shape(size, act_dim), dtype=np.float32)
         self.rew_buf = np.zeros(SAC_ReplayBuffer.combined_shape(size, num_objectives), dtype=np.float32)
+        # store the preference weight vector w that was active when each
+        # transition was collected, so training uses the same w it was
+        # generated under instead of a freshly resampled, disconnected one
+        self.w_buf = np.zeros(SAC_ReplayBuffer.combined_shape(size, num_objectives), dtype=np.float32)
         self.done_buf = np.zeros(size, dtype=np.float32)
         self.ptr, self.size, self.max_size = 0, 0, size
 
-    def store(self, obs, act, rew, next_obs, done):
+    def store(self, obs, act, rew, next_obs, done, w):
         self.obs_buf[self.ptr] = obs
         self.obs2_buf[self.ptr] = next_obs
         self.act_buf[self.ptr] = act
         self.rew_buf[self.ptr] = rew
+        self.w_buf[self.ptr] = w
         self.done_buf[self.ptr] = done
         self.ptr = (self.ptr+1) % self.max_size
         self.size = min(self.size+1, self.max_size)
@@ -37,7 +42,6 @@ class SAC_ReplayBuffer:
                      obs2=self.obs2_buf[idxs],
                      act=self.act_buf[idxs],
                      rew=self.rew_buf[idxs],
+                     w=self.w_buf[idxs],
                      done=self.done_buf[idxs])
         return {k: torch.as_tensor(v, dtype=torch.float32) for k,v in batch.items()}
-
-        

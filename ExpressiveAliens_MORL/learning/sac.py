@@ -247,11 +247,12 @@ class SAC(RL):
         return loss_pi, logp_pi
 
     def update(self, data):
-        # Sample uniformly distributed preference weights w for this batch update
-        batch_size = data['obs'].shape[0]
-        w = torch.rand(batch_size, self.num_objectives, device=self.device)
-        w = w / w.sum(dim=-1, keepdim=True) # Normalize so w sums to 1
-        
+        # Use the preference weights that were actually active when each
+        # transition was collected, NOT a freshly resampled, disconnected w.
+        # This requires SAC_ReplayBuffer / store_experience to persist w
+        # per-transition and sample_batch to return it as data['w'].
+        w = data['w']
+
         # 1. Update Q1 and Q2
         self.q_optimizer.zero_grad()
         loss_q = self.compute_loss_q(data, w)
@@ -288,8 +289,8 @@ class SAC(RL):
         w_tensor = torch.as_tensor(w, dtype=torch.float32).to(self.device)
         return self.ac.act(obs_tensor, w_tensor, deterministic)
 
-    def store_experience(self, o, a, r, o2, d):
-        self.replay_buffer.store(o, a, r, o2, d)
+    def store_experience(self, o, a, r, o2, d, w):
+        self.replay_buffer.store(o, a, r, o2, d, w)
 
     def replay_experience(self):
         for i in range(self.replay_count):

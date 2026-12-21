@@ -9,6 +9,7 @@ class MoveDistanceReward(CustomReward):
 
         self.body_pos = None
         self.move_distance = 0.0
+        self.move_distance_limit = 0.1
         
     def reset(self):
         self.body_pos = None
@@ -26,6 +27,7 @@ class MoveDistanceReward(CustomReward):
             old_pos_xy = np.array([self.body_pos[0], self.body_pos[1]], dtype=np.float32)
             new_pos_xy = np.array([body_pos[0], body_pos[1]], dtype=np.float32)
             self.move_distance = np.linalg.norm(new_pos_xy-old_pos_xy) / (self.env.sim_time_step * self.env.sim_sub_steps)
+            self.move_distance = min(self.move_distance, 0.1)
         
             #print("old_pos_xy ", old_pos_xy)
             #print("new_pos_xy ", new_pos_xy)

@@ -52,7 +52,7 @@ class WeightEffortReward(CustomReward):
         
         # get linear velocities
         velocities = [ part.get_velocity()[:3]  for part in self.parts ]
-        velocites = np.stack(velocities, axis=0)
+        velocities = np.stack(velocities, axis=0)
         velocities = np.expand_dims(velocities, axis=0)
         
         #print("velocities ", velocities)
@@ -76,8 +76,6 @@ class WeightEffortReward(CustomReward):
         weight_effort = Analysis.weight_effort(kinetic_energy)
         
         self.value = weight_effort
-        
-        #print("weight effort direct value", self.value )
 
     
     """

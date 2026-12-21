@@ -26,6 +26,7 @@ class GroundContactReward(CustomReward):
         #print("self.feet_names ", self.feet_names)
         #print("self.non_feet_names ", self.non_feet_names)
         
+    """
     def calc_value(self):
         agent = self.env.agent
         ground = self.env.ground 
@@ -36,3 +37,18 @@ class GroundContactReward(CustomReward):
             for contact in part.get_contacts_with_body(ground_body_id):
 
                 self.value += self.ground_collision_cost
+    """
+
+    def calc_value(self):
+        agent = self.env.agent
+        ground = self.env.ground
+        
+        ground_body_id = ground.body.id
+        contact_detected = False
+        
+        for part in self.parts:
+            if len(part.get_contacts_with_body(ground_body_id)) > 0:
+                contact_detected = True
+                break
+        
+        self.value = self.ground_collision_cost if contact_detected else 0.0

@@ -69,6 +69,8 @@ class CustomEnvironment(Environment):
 
         for i, reward in enumerate(self.rewards):
             step_reward_vector[i] = reward.get_reward()
+
+            #print("i ", i, " reward_type ", type(reward), " reward value ", step_reward_vector[i] )
             
             if reward.episode_done == True:
                 self.episode_done = True

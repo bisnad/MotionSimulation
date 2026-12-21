@@ -46,8 +46,13 @@ class CustomReward:
         pass
     
     def calc_reward(self):
+
+        #print(f"Running from class: {self.__class__.__name__}")
+        #print("calc_reward begin")
         
         self.orig_value = self.value
+
+        #print("self.orig_value ", self.orig_value)
         
         # normalise value if necessay
         if self.min_value != None and self.max_value != None:
@@ -60,9 +65,17 @@ class CustomReward:
         if self.target_value != None:
             #self.value = 1.0 - abs(self.target_value - self.value)
             self.value = 1.0 - (2.0 * abs(self.target_value - self.value))
+
+            #print("target_value ", self.target_value, " value ", self.value)
                 
         self.reward = self.value * self.value_reward_scale 
         self.reward *= self.reward_scale
+
+        #print("self.value_reward_scale ", self.value_reward_scale, " self.reward_scale ", self.reward_scale)
+
+        #print("final self.reward ", self.reward)
+
+        #print("calc_reward end")
         
     def get_reward(self):
         if self.initialized == False:
