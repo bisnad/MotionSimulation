@@ -1,0 +1,137 @@
+﻿  dab_osc_utils.cpp
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(77): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(85): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(86): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(88): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(89): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(90): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(92): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.h(93): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(28): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(29): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(30): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(31): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(34): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(86): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(103): note: see reference to class template instantiation 'dab::OscArg<Type>' being compiled
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(87): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(112): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(113): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(121): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(134): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(147): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(158): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(328): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(348): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(79): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(107): note: see reference to class template instantiation 'dab::Array<Type>' being compiled
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(86): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(87): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(242): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(306): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(315): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(35): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(38): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(39): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(40): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(41): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(42): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(43): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(90): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(95): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(157): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(167): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(186): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(243): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(247): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(275): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(327): warning C4267: '+=': conversion from 'size_t' to 'int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(330): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(332): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(341): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(492): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(511): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(645): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(679): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(801): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(816): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(818): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(835): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(837): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(854): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(861): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(898): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(906): warning C4267: '=': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(910): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(942): warning C4267: '=': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(947): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(969): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(978): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1007): warning C4267: '-=': conversion from 'size_t' to 'int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1013): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1153): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1162): warning C4267: '-=': conversion from 'size_t' to 'int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1187): warning C4290: C++ exception specification ignored except to indicate a function is not __declspec(nothrow)
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1215): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1217): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1224): warning C4267: 'initializing': conversion from 'size_t' to 'unsigned int', possible loss of data
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(1226): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(334): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(360): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(361): warning C4018: '<': signed/unsigned mismatch
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(399): warning C4018: '<': signed/unsigned mismatch
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(392): note: while compiling class template member function 'std::string dab::OscArg<bool>::info(void) const'
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(212): warning C4018: '<': signed/unsigned mismatch
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(201): note: while compiling class template member function 'void dab::Array<unsigned int>::setSize(unsigned int)'
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_message.h(101): note: see reference to class template instantiation 'dab::Array<unsigned int>' being compiled
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(248): warning C4018: '<': signed/unsigned mismatch
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(243): note: while compiling class template member function 'dab::OscArg<bool>::OscArg(const dab::OscArg<bool> &)'
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(323): note: see reference to function template instantiation 'dab::OscArg<bool>::OscArg(const dab::OscArg<bool> &)' being compiled
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(253): note: while compiling class template member function 'dab::OscArg<bool>::~OscArg(void)'
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(216): warning C4018: '<': signed/unsigned mismatch
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(211): note: while compiling class template member function 'dab::OscArg<bool>::OscArg(const Type *,unsigned int,dab::OscType)'
+          with
+          [
+              Type=bool
+          ]
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_arg.h(339): note: see reference to function template instantiation 'dab::OscArg<bool>::OscArg(const Type *,unsigned int,dab::OscType)' being compiled
+          with
+          [
+              Type=bool
+          ]
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(152): warning C4267: '=': conversion from 'size_t' to 'unsigned int', possible loss of data
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(151): note: while compiling class template member function 'dab::Array<unsigned int>::Array(const ofBuffer &)'
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(237): note: see reference to function template instantiation 'dab::Array<unsigned int>::Array(const ofBuffer &)' being compiled
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(119): note: while compiling class template member function 'dab::Array<unsigned int>::Array(unsigned int)'
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabosc\src\dab_osc_utils.cpp(526): note: see reference to function template instantiation 'dab::Array<unsigned int>::Array(unsigned int)' being compiled
+c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(271): warning C4018: '<': signed/unsigned mismatch
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(267): note: while compiling class template member function 'const dab::Array<unsigned int> &dab::Array<unsigned int>::operator =(const dab::Array<unsigned int> &)'
+  c:\users\dbisig\programming\of_v0.11.0\addons\ofxdabbase\src\dab_array.h(259): note: see reference to function template instantiation 'const dab::Array<unsigned int> &dab::Array<unsigned int>::operator =(const dab::Array<unsigned int> &)' being compiled
+     Creating library bin\ofxDabFlock.lib and object bin\ofxDabFlock.exp
+  LINK : /LTCG specified but no code generation required; remove /LTCG from the link command line to improve linker performance
+  ofxDabFlock.vcxproj -> C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\ofxDabFlock.exe
+  
+  	                   2	C:\Users\dbisig\Programming\of_v0.11.0\libs\fmodex\lib\vs\x64\
+  	  *EXTRA File 		  827904	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\ANN.dll
+  	  *EXTRA File 		 4171776	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp.dll
+  	  *EXTRA File 		 3385856	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp32.dll
+  	  *EXTRA File 		 4161536	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp64.dll
+  	  *EXTRA File 		 6942208	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\FreeImage.dll
+  	  *EXTRA File 		  734720	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\freetype.dll
+  	  *EXTRA File 		  289792	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\glut32.dll
+  	  *EXTRA File 		 2208256	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\libeay32.dll
+  	  *EXTRA File 		  458240	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\ssleay32.dll
+  	  *EXTRA File 		   81408	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\Zlib.dll
+  
+  	                   1	C:\Users\dbisig\Programming\of_v0.11.0\libs\FreeImage\lib\vs\x64\
+  	  *EXTRA File 		  827904	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\ANN.dll
+  	  *EXTRA File 		 4171776	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp.dll
+  	  *EXTRA File 		 3385856	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp32.dll
+  	  *EXTRA File 		 4161536	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\assimp64.dll
+  	  *EXTRA File 		 1503232	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\fmodex64.dll
+  	  *EXTRA File 		 1552384	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\fmodexL64.dll
+  	  *EXTRA File 		  734720	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\freetype.dll
+  	  *EXTRA File 		  289792	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\glut32.dll
+  	  *EXTRA File 		 2208256	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\libeay32.dll
+  	  *EXTRA File 		  458240	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\ssleay32.dll
+  	  *EXTRA File 		   81408	C:\Users\dbisig\Programming\OpenFrameworks\ofxAddonTests_011\ofxDabFlock\bin\Zlib.dll

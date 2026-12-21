@@ -1,5 +1,13 @@
 """
-this goes along with sac_control_train_v3.py
+Real-time interaction with a trained MORL SAC agent.
+This goes along with sac_control_train_v3.py and sac_control_test_v3.py.
+
+Observation / conditioning layout (must match training):
+  - control state: 4 Laban polarity values [weight, time, space, flow]
+  - preference vector w (11 entries, order = order in which rewards are added to env):
+        0-4   : alive, joint, feet, ground, vel_align  -> fixed at 1.0 (as in training)
+        5-6   : move_dist, move_to_target               -> group summing to 1.0
+        7-10  : weight, time, space, flow effort        -> group summing to 1.0
 """
 
 import sys
@@ -46,7 +54,7 @@ from custom.rewards.alive_reward import AliveReward
 from custom.rewards.body_velocity_alignment_reward import BodyVelocityAlignmentReward
 from custom.rewards.feet_collision_reward import FeetCollisionReward
 from custom.rewards.joint_reward import JointReward
-from custom.rewards.move_distance_reward import MoveDistanceReward
+from custom.rewards.move_distance_reward_v2 import MoveDistanceReward
 from custom.rewards.move_to_target_reward import MoveToTargetReward
 from custom.rewards.impulse_reward import ImpulseReward
 from custom.rewards.weight_effort_reward import WeightEffortReward
@@ -64,13 +72,15 @@ env_name = "Custom_Environment"
 configuration
 """
 
-result_file_path = "results/biped_control_sac_v2_run17_v3"
+result_file_path = "results/biped_control_sac_v2_run17_v19"
 
 """
 configuration frame rate
 """
 
-frame_rate = 30.0
+# one env.step() advances the simulation by sim_time_step * sim_sub_steps seconds
+# (1/60 s in environment.py). Use 60.0 for real-time playback, 30.0 for half speed.
+frame_rate = 60.0
 
 """
 configuration osc
@@ -108,6 +118,8 @@ target_max_speed = 0.05
 
 """
 configuration: agent costs and rewards
+(rewards are not used for control in real-time, but are constructed exactly as in training
+so that the environment, its objectives and its episode termination behave identically)
 """
 
 # alive
@@ -119,11 +131,11 @@ agent_alive_reward_scale = 1.0
 agent_joint_comfort_rotation_range = 0.7
 agent_joint_comfort_force_range = 5000
 agent_joint_max_force = 10000.0
-agent_joint_torque_cost = -0.5 
-agent_joint_limit_cost = -0.2 
-agent_joint_rotation_cost = -0.02 
-agent_joint_force_cost = -0.02 
-agent_joint_reward_scale = 0.0 
+agent_joint_torque_cost = -0.5
+agent_joint_limit_cost = -0.2
+agent_joint_rotation_cost = -0.02
+agent_joint_force_cost = -0.02
+agent_joint_reward_scale = 0.0
 
 # feet with body collision
 agent_feet_collision_cost = -1.0
@@ -134,14 +146,19 @@ agent_ground_contact_cost = -100
 
 # body movement direction
 agent_body_misalignment_cost = -1.0
+agent_body_misalignment_forward_axis = (0.0, 1.0, 0.0)
+agent_body_misalignment_speed_cap = 0.5
 agent_body_misalignment_reward_scale = 0.0
 
 # movement distance
 agent_move_distance_reward_scale = 0.0
+agent_move_distance_reward_distance_limit = 0.3
+agent_move_distance_directionality_threshold = 0.3
 
 # move to target
 agent_move_to_target_reward_scale = 1.0
 agent_stay_at_target_reward_scale = 1.0
+agent_stay_at_target_reward_approach_speed_clip = 0.3
 
 # weight effort
 agent_weight_effort_target_value = 0.0
@@ -173,11 +190,14 @@ sac_replay_size = int(1e6)
 sac_hidden_sizes=(256, 256, 256)
 sac_activation=nn.ReLU
 
+# the replay buffer is not needed for inference, so only a tiny buffer is allocated
+inference_replay_size = 1000
+
 """
 configuration: training (mostly ignored in real-time)
 """
 
-max_ep_len=800 
+max_ep_len=800
 
 """
 configuration: visualization
@@ -190,7 +210,7 @@ configuration: load/save model weights amd replay buffer
 
 load_epoch = 0
 load_model_weights = True
-load_replay_buffer = True
+load_replay_buffer = False   # not needed for inference
 
 """
 Read configs
@@ -201,16 +221,16 @@ argCount = len(sys.argv)
 if argCount > 1:
     config_path = sys.argv[1]
 else:
-    config_path = "{}/config.json".format(result_file_path)   
+    config_path = "{}/config.json".format(result_file_path)
 
-with open(config_path) as json_file: 
-    config_data = json.load(json_file) 
+with open(config_path) as json_file:
+    config_data = json.load(json_file)
 
     # data settings
     data_config = config_data["data"]
     result_file_path = data_config["result_file_path"]
 
-    # agent settings 
+    # agent settings
     agent_config = config_data["agent"]
     agent_model_file_path = agent_config["agent_model_file_path"]
     agent_power = agent_config["agent_power"]
@@ -218,8 +238,8 @@ with open(config_path) as json_file:
     agent_reset_orientation = agent_config["agent_reset_orientation"]
     agent_feet_names = agent_config["agent_feet_names"]
     agent_allow_self_collisions = agent_config["agent_allow_self_collisions"]
-    
-    # target settings 
+
+    # target settings
     target_config = config_data["target"]
     target_min_center_dist = target_config["target_min_center_dist"]
     target_max_center_dist = target_config["target_max_center_dist"]
@@ -231,11 +251,13 @@ with open(config_path) as json_file:
 
     # agent cost and rewards
     rewards_config = config_data["reward"]
-    
+
+    # alive
     agent_alive_cost = rewards_config["agent_alive_cost"]
     agent_not_alive_cost = rewards_config["agent_not_alive_cost"]
     agent_alive_reward_scale = rewards_config["agent_alive_reward_scale"]
-    
+
+    # proprioception
     agent_joint_comfort_rotation_range = rewards_config["agent_joint_comfort_rotation_range"]
     agent_joint_comfort_force_range = rewards_config["agent_joint_comfort_force_range"]
     agent_joint_max_force = rewards_config["agent_joint_max_force"]
@@ -244,44 +266,62 @@ with open(config_path) as json_file:
     agent_joint_rotation_cost = rewards_config["agent_joint_rotation_cost"]
     agent_joint_force_cost = rewards_config["agent_joint_force_cost"]
     agent_joint_reward_scale = rewards_config["agent_joint_reward_scale"]
-    
+
+    # feet with body collision
     agent_feet_collision_cost = rewards_config["agent_feet_collision_cost"]
     agent_feet_collision_reward_scale = rewards_config["agent_feet_collision_reward_scale"]
-    
+
+    # non-feet with ground collision
     agent_ground_contact_cost = rewards_config["agent_ground_contact_cost"]
-    
+
+    # body movement direction
     agent_body_misalignment_cost = rewards_config["agent_body_misalignment_cost"]
+    agent_body_misalignment_forward_axis = rewards_config["agent_body_misalignment_forward_axis"]
+    agent_body_misalignment_speed_cap = rewards_config["agent_body_misalignment_speed_cap"]
     agent_body_misalignment_reward_scale = rewards_config["agent_body_misalignment_reward_scale"]
-    
+
+    # movement distance
     agent_move_distance_reward_scale = rewards_config["agent_move_distance_reward_scale"]
-    
+    agent_move_distance_reward_distance_limit = rewards_config["agent_move_distance_reward_distance_limit"]
+    agent_move_distance_directionality_threshold = rewards_config["agent_move_distance_directionality_threshold"]
+
+    # move to target
     agent_move_to_target_reward_scale = rewards_config["agent_move_to_target_reward_scale"]
     agent_stay_at_target_reward_scale = rewards_config["agent_stay_at_target_reward_scale"]
-    
+    agent_stay_at_target_reward_approach_speed_clip = rewards_config["agent_stay_at_target_reward_approach_speed_clip"]
+
+    # weight effort
     agent_weight_effort_target_value = rewards_config["agent_weight_effort_target_value"]
     agent_weight_effort_reward_scale = rewards_config["agent_weight_effort_reward_scale"]
     agent_weight_effort_max_value = rewards_config["agent_weight_effort_max_value"]
-    
+
+    # time effort
     agent_time_effort_target_value = rewards_config["agent_time_effort_target_value"]
     agent_time_effort_reward_scale = rewards_config["agent_time_effort_reward_scale"]
     agent_time_effort_max_value = rewards_config["agent_time_effort_max_value"]
-    
+
+    # space effort
     agent_space_effort_target_value = rewards_config["agent_space_effort_target_value"]
     agent_space_effort_reward_scale = rewards_config["agent_space_effort_reward_scale"]
     agent_space_effort_max_value = rewards_config["agent_space_effort_max_value"]
-    
+
+    # flow effort
     agent_flow_effort_target_value = rewards_config["agent_flow_effort_target_value"]
     agent_flow_effort_reward_scale = rewards_config["agent_flow_effort_reward_scale"]
     agent_flow_effort_max_value = rewards_config["agent_flow_effort_max_value"]
-    
-    # model settings 
+
+    # model settings
     model_config = config_data["model"]
     sac_pi_learning_rate = model_config["sac_pi_learning_rate"]
     sac_q_learning_rate = model_config["sac_q_learning_rate"]
     sac_replay_size = int(model_config["sac_replay_size"])
     sac_hidden_sizes= model_config["sac_hidden_sizes"]
-    
-    # testing settings 
+
+    # training settings (only the episode length is relevant here)
+    training_config = config_data["training"]
+    max_ep_len = training_config["max_ep_len"]
+
+    # testing settings
     testing_config = config_data["testing"]
     test_epoch = testing_config["test_epoch"]
     load_epoch = test_epoch
@@ -313,44 +353,49 @@ agent.set_reset_orientation(agent_reset_orientation)
 def randomise_target_pos():
     rand_azim = random.uniform(0.0, math.pi * 2.0)
     rand_dist = random.uniform(target_min_center_dist, target_max_center_dist)
-    
+
     rand_x = rand_dist * math.cos(rand_azim)
     rand_y = rand_dist * math.sin(rand_azim)
     rand_z = 0.0
-    
+
     target.body.set_position([rand_x, rand_y, rand_z])
     target.set_reset_position([rand_x, rand_y, rand_z])
-    
-# agent states
+
+# agent states (same order as in training)
+# relative orientations of joints
 jointState = JointRelState()
 agent.add_state(jointState, "joints")
 
+# contact between feet and ground
 groundContactState = GroundContactState()
 groundContactState.part_names = agent_feet_names
 agent.add_state(groundContactState, "groundContact")
 
+# difference in body height between episode start and end
 heightDiffState = BodyInitialHeightDiffState()
 agent.add_state(heightDiffState, "heightDiff")
 
+# normalised body positions
 bodyPosState = BodyPositionState()
 bodyPosState.normalise = True
 agent.add_state(bodyPosState, "bodyPos")
 
+# body rotation
 bodyRotState = BodyRotationState()
 agent.add_state(bodyRotState, "bodyRot")
 
+# body velocity
 bodyVelState = BodyVelocityState()
 agent.add_state(bodyVelState, "bodyVel")
 
+# body target state (agent body angle to target state)
 bodyTargetState = BodyTargetState()
 agent.add_state(bodyTargetState, "bodyTarget")
 
-# external control state - MATCHES TRAINING v3 (Length 6)
-# 0: move_dist weight toggle
-# 1: move_to_target weight toggle
-# 2 - 5: effort target values (weight, time, space, flow)
+# agent control state - MATCHES TRAINING (length 4)
+# 0 - 3: Laban effort polarity values (weight, time, space, flow)
 controlState = CustomState()
-controlState.state = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float32)
+controlState.state = np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32)
 agent.add_state(controlState, "control")
 
 # agent alive state
@@ -361,14 +406,15 @@ aliveState.feet_names = agent_feet_names
 agent.add_alive_state(aliveState, "alive")
 """
 
-# MATCHES TRAINING v3
+# agent stops being alive when its root link moves too fast
+# limits are left at their defaults, exactly as in training and testing
 aliveState2 = MaxVelocityState()
-aliveState2.max_linear_speed = 50.0  
-aliveState2.max_angular_speed = 200.0 
+#aliveState2.max_linear_speed = 10.0
+#aliveState2.max_angular_speed = 100.0
 agent.add_alive_state(aliveState2, "alive2")
 
 
-# specify rewards
+# specify rewards (identical to training)
 aliveReward = AliveReward()
 aliveReward.alive_value = agent_alive_cost
 aliveReward.not_alive_value = agent_not_alive_cost
@@ -395,14 +441,19 @@ groundContactReward.ground_collision_cost = agent_ground_contact_cost
 
 bodyVelocityAlignmentReward = BodyVelocityAlignmentReward()
 bodyVelocityAlignmentReward.misalignment_cost = agent_body_misalignment_cost
+bodyVelocityAlignmentReward.speed_cap = float(agent_body_misalignment_speed_cap)
+bodyVelocityAlignmentReward.forward_axis = np.array(agent_body_misalignment_forward_axis, dtype=np.float32)
 bodyVelocityAlignmentReward.reward_scale = agent_body_misalignment_reward_scale
 
 moveDistanceReward = MoveDistanceReward()
+moveDistanceReward.move_distance_limit = agent_move_distance_reward_distance_limit
+moveDistanceReward.directionality_threshold = agent_move_distance_directionality_threshold
 moveDistanceReward.reward_scale  = agent_move_distance_reward_scale
 
 moveToTargetReward = MoveToTargetReward()
-moveToTargetReward.approach_scale = agent_move_to_target_reward_scale # FIXED TYPO
-moveToTargetReward.stillness_scale = agent_stay_at_target_reward_scale # FIXED TYPO
+moveToTargetReward.approach_speed_clip = agent_stay_at_target_reward_approach_speed_clip
+moveToTargetReward.approach_scale = agent_move_to_target_reward_scale
+moveToTargetReward.stillness_scale = agent_stay_at_target_reward_scale
 
 weightEffortReward = WeightEffortReward()
 weightEffortReward.reward_scale = agent_weight_effort_reward_scale
@@ -424,17 +475,18 @@ flowEffortReward.reward_scale = agent_flow_effort_reward_scale
 flowEffortReward.target_value = agent_flow_effort_target_value
 flowEffortReward.max_value = agent_flow_effort_max_value
 
-env.add_reward(aliveReward, "alive")
-env.add_reward(jointReward, "joint")
-env.add_reward(feetCollisionReward, "feet")
-env.add_reward(groundContactReward, "ground")
-env.add_reward(bodyVelocityAlignmentReward, "vel_align")
-env.add_reward(moveDistanceReward, "move_dist")
-env.add_reward(moveToTargetReward, "move_to_target")
-env.add_reward(weightEffortReward, "weight_effort")
-env.add_reward(timeEffortReward, "time_effort")
-env.add_reward(spaceEffortReward, "space_effort")
-env.add_reward(flowEffortReward, "flow_effort")
+# the order in which rewards are added defines the order of the preference vector w
+env.add_reward(aliveReward, "alive")                    # 0
+env.add_reward(jointReward, "joint")                    # 1
+env.add_reward(feetCollisionReward, "feet")             # 2
+env.add_reward(groundContactReward, "ground")           # 3
+env.add_reward(bodyVelocityAlignmentReward, "vel_align")# 4
+env.add_reward(moveDistanceReward, "move_dist")         # 5
+env.add_reward(moveToTargetReward, "move_to_target")    # 6
+env.add_reward(weightEffortReward, "weight_effort")     # 7
+env.add_reward(timeEffortReward, "time_effort")         # 8
+env.add_reward(spaceEffortReward, "space_effort")       # 9
+env.add_reward(flowEffortReward, "flow_effort")         # 10
 
 # osc setup
 def create_osc_sender(osc_address, osc_port):
@@ -446,7 +498,7 @@ def send_joint_orientations(sender, frame):
     for joint in agent.body.ordered_joints:
         joint_orientations += [joint.get_orientation()]
     sender.send_message("/agent/joint/rot", joint_orientations)
-    
+
 def send_joint_positions(sender, frame):
     joint_positions = []
     for joint in agent.body.ordered_joints:
@@ -456,28 +508,43 @@ def send_joint_positions(sender, frame):
 osc_sender = create_osc_sender(osc_send_address, osc_send_port)
 
 
-# INTERACTIVE PREFERENCE VECTOR
+"""
+INTERACTIVE PREFERENCE VECTOR
+
+The vector fed to the policy must have the same structure as during training:
+  - w[0:5]  (safety / constraint objectives) always 1.0
+  - w[5:7]  (move_dist, move_to_target) form a group that sums to 1.0
+  - w[7:11] (weight, time, space, flow effort) form a group that sums to 1.0
+The OSC handlers only store the raw slider values. The normalised vector is derived from
+them whenever it is needed, so moving one slider never alters the stored value of another.
+"""
+
+NUM_SAFETY = 5
+LOCOMOTION_SLICE = slice(5, 7)
+EFFORT_SLICE = slice(7, 11)
+
 num_objectives = len(env.rewards)
-interactive_w = np.ones(num_objectives, dtype=np.float32) / num_objectives
+assert num_objectives == 11, "preference vector layout assumes 11 objectives"
 
-# REWARD MAPPING: This must exactly match the order rewards were added to `env`
-REWARD_IDX = {
-    "dist": 5,          # move_dist (6th added)
-    "target": 6,        # move_to_target (7th added)
-    "weight": 7,        # weight_effort
-    "time": 8,          # time_effort
-    "space": 9,         # space_effort
-    "flow": 10          # flow_effort
-}
+raw_locomotion = np.array([0.5, 0.5], dtype=np.float32)               # dist, move_to_target
+raw_effort = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float32)     # weight, time, space, flow
 
-def normalize_w():
-    """Normalizes the global interactive_w vector so it sums to 1.0"""
-    global interactive_w
-    total = np.sum(interactive_w)
-    if total > 0:
-        interactive_w = interactive_w / total
-    else:
-        interactive_w = np.ones(num_objectives, dtype=np.float32) / num_objectives
+def _normalise_group(raw):
+    total = float(np.sum(raw))
+    if total > 1e-6:
+        return (raw / total).astype(np.float32)
+    return np.full(raw.shape, 1.0 / raw.shape[0], dtype=np.float32)
+
+def get_interactive_w():
+    w = np.zeros(num_objectives, dtype=np.float32)
+    w[0:NUM_SAFETY] = 1.0
+    w[LOCOMOTION_SLICE] = _normalise_group(raw_locomotion)
+    w[EFFORT_SLICE] = _normalise_group(raw_effort)
+    return w
+
+def _clip01(args):
+    value = args[0] if isinstance(args, (tuple, list)) else args
+    return max(min(float(value), 1.0), 0.0)
 
 # OSC Receive Handlers
 def osc_set_target_position(address, pos_x, pos_y):
@@ -486,57 +553,44 @@ def osc_set_target_position(address, pos_x, pos_y):
     target.set_reset_position([pos_x, pos_y, pos_z])
     print("osc_set_target_position x ", pos_x, " y ", pos_y)
 
-def osc_set_distance_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["dist"]] = control_value
-    normalize_w()
+# preference scales (raw slider values in [0, 1])
+def osc_set_distance_scale(address, *args):
+    raw_locomotion[0] = _clip01(args)
 
-def osc_set_move_to_target_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["target"]] = control_value
-    normalize_w()
+def osc_set_move_to_target_scale(address, *args):
+    raw_locomotion[1] = _clip01(args)
 
-def osc_set_weight_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["weight"]] = control_value
-    normalize_w()
+def osc_set_weight_scale(address, *args):
+    raw_effort[0] = _clip01(args)
 
-def osc_set_time_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["time"]] = control_value
-    normalize_w()
+def osc_set_time_scale(address, *args):
+    raw_effort[1] = _clip01(args)
 
-def osc_set_space_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["space"]] = control_value
-    normalize_w()
+def osc_set_space_scale(address, *args):
+    raw_effort[2] = _clip01(args)
 
-def osc_set_flow_scale(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    interactive_w[REWARD_IDX["flow"]] = control_value
-    normalize_w()
+def osc_set_flow_scale(address, *args):
+    raw_effort[3] = _clip01(args)
 
-# TARGET SETTERS (Writing to controlState.state directly)
-# Indices changed from [3,5,7,9] to [2,3,4,5] to match Training V3 shape!
-
-def osc_set_weight_target(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    controlState.state[2] = control_value
+# Laban polarity targets: written to controlState.state[0..3] (the 4 values the policy observes)
+def osc_set_weight_target(address, *args):
+    control_value = _clip01(args)
+    controlState.state[0] = control_value
     weightEffortReward.target_value = control_value
 
-def osc_set_time_target(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    controlState.state[3] = control_value
+def osc_set_time_target(address, *args):
+    control_value = _clip01(args)
+    controlState.state[1] = control_value
     timeEffortReward.target_value = control_value
 
-def osc_set_space_target(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    controlState.state[4] = control_value
+def osc_set_space_target(address, *args):
+    control_value = _clip01(args)
+    controlState.state[2] = control_value
     spaceEffortReward.target_value = control_value
 
-def osc_set_flow_target(address, args):
-    control_value = max(min(args, 1.0), 0.0)
-    controlState.state[5] = control_value
+def osc_set_flow_target(address, *args):
+    control_value = _clip01(args)
+    controlState.state[3] = control_value
     flowEffortReward.target_value = control_value
 
 osc_handler = dispatcher.Dispatcher()
@@ -579,8 +633,9 @@ env_action_limits = np.stack( [env_action_space.low, env_action_space.high], axi
 # reinforcement learning model
 from learning.sac import SAC
 
-# create SAC Model with num_objectives
-sac = SAC(env_observation_limits, env_action_limits, num_objectives, sac_replay_size, sac_hidden_sizes, sac_activation, sac_pi_learning_rate, sac_q_learning_rate)
+# create SAC Model with num_objectives (same signature as in training and testing)
+# only a tiny replay buffer is allocated since nothing is trained here
+sac = SAC(env_observation_limits, env_action_limits, num_objectives, inference_replay_size, sac_hidden_sizes, sac_activation, sac_pi_learning_rate, sac_q_learning_rate)
 
 if load_model_weights:
     sac.load_weights(result_file_path, load_epoch)
@@ -598,12 +653,13 @@ def run_episode(env, osc_sender):
         send_joint_orientations(osc_sender, ep_len)
         send_joint_positions(osc_sender, ep_len)
 
-        # Pass the dynamically updating global interactive_w to the agent
-        # We use deterministic=True for stable interactive performance
-        a = sac.get_action(np.expand_dims(o, 0), np.expand_dims(interactive_w, 0), deterministic=True)
+        # derive the current preference vector from the raw OSC slider values
+        # deterministic=True for stable interactive performance
+        w = get_interactive_w()
+        a = sac.get_action(np.expand_dims(o, 0), np.expand_dims(w, 0), deterministic=True)
         a = np.squeeze(a, 0)
 
-        # Step the env (receives vector, though we only care about observation here)
+        # Step the env (receives reward vector, though only the observation is used here)
         o2, r_vec, d, _ = env.step(a)
         ep_len += 1
 
@@ -615,10 +671,14 @@ def run_episode(env, osc_sender):
         sleep(1.0 / frame_rate)
 
 # Start execution
-osc_thread = threading.Thread(target=osc_start_receive)
+osc_thread = threading.Thread(target=osc_start_receive, daemon=True)
 osc_thread.start()
 
-while(True):
-    run_episode(env, osc_sender)
-
-osc_server.server_close()
+try:
+    while(True):
+        run_episode(env, osc_sender)
+except KeyboardInterrupt:
+    pass
+finally:
+    osc_server.shutdown()
+    osc_server.server_close()

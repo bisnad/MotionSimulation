@@ -40,7 +40,7 @@ from custom.rewards.alive_reward import AliveReward
 from custom.rewards.body_velocity_alignment_reward import BodyVelocityAlignmentReward
 from custom.rewards.feet_collision_reward import FeetCollisionReward
 from custom.rewards.joint_reward import JointReward
-from custom.rewards.move_distance_reward import MoveDistanceReward
+from custom.rewards.move_distance_reward_v2 import MoveDistanceReward
 from custom.rewards.move_to_target_reward import MoveToTargetReward
 from custom.rewards.impulse_reward import ImpulseReward
 from custom.rewards.weight_effort_reward import WeightEffortReward
@@ -58,7 +58,7 @@ env_name = "Custom_Environment"
 configuration
 """
 
-result_file_path = "results/biped_control_sac_v2_run17_v3"
+result_file_path = "results/biped_control_sac_v2_run17_v19"
 
 """
 configuration: agent
@@ -112,14 +112,19 @@ agent_ground_contact_cost = -100
 
 # body movement direction
 agent_body_misalignment_cost = -1.0
+agent_body_misalignment_forward_axis = (0.0, 1.0, 0.0)
+agent_body_misalignment_speed_cap = 0.5
 agent_body_misalignment_reward_scale = 0.0
 
 # movement distance
 agent_move_distance_reward_scale = 0.0
+agent_move_distance_reward_distance_limit = 0.3
+agent_move_distance_directionality_threshold = 0.3
 
 # move to target
 agent_move_to_target_reward_scale = 1.0
 agent_stay_at_target_reward_scale = 1.0
+agent_stay_at_target_reward_approach_speed_clip = 0.3
 
 # weight effort
 agent_weight_effort_target_value = 0.0
@@ -209,10 +214,12 @@ with open(config_path) as json_file:
     # agent cost and rewards
     rewards_config = config_data["reward"]
     
+    # alive
     agent_alive_cost = rewards_config["agent_alive_cost"]
     agent_not_alive_cost = rewards_config["agent_not_alive_cost"]
     agent_alive_reward_scale = rewards_config["agent_alive_reward_scale"]
     
+    # proprioception
     agent_joint_comfort_rotation_range = rewards_config["agent_joint_comfort_rotation_range"]
     agent_joint_comfort_force_range = rewards_config["agent_joint_comfort_force_range"]
     agent_joint_max_force = rewards_config["agent_joint_max_force"]
@@ -222,31 +229,45 @@ with open(config_path) as json_file:
     agent_joint_force_cost = rewards_config["agent_joint_force_cost"]
     agent_joint_reward_scale = rewards_config["agent_joint_reward_scale"]
     
+    # feet with body collision
     agent_feet_collision_cost = rewards_config["agent_feet_collision_cost"]
     agent_feet_collision_reward_scale = rewards_config["agent_feet_collision_reward_scale"]
     
+    # non-feet with ground collision
     agent_ground_contact_cost = rewards_config["agent_ground_contact_cost"]
-    
+
+    # body movement direction
     agent_body_misalignment_cost = rewards_config["agent_body_misalignment_cost"]
+    agent_body_misalignment_forward_axis = rewards_config["agent_body_misalignment_forward_axis"]
+    agent_body_misalignment_speed_cap = rewards_config["agent_body_misalignment_speed_cap"]
     agent_body_misalignment_reward_scale = rewards_config["agent_body_misalignment_reward_scale"]
-    
+
+    # movement distance
     agent_move_distance_reward_scale = rewards_config["agent_move_distance_reward_scale"]
+    agent_move_distance_reward_distance_limit = rewards_config["agent_move_distance_reward_distance_limit"]
+    agent_move_distance_directionality_threshold = rewards_config["agent_move_distance_directionality_threshold"]
     
+    # move to target
     agent_move_to_target_reward_scale = rewards_config["agent_move_to_target_reward_scale"]
     agent_stay_at_target_reward_scale = rewards_config["agent_stay_at_target_reward_scale"]
-    
+    agent_stay_at_target_reward_approach_speed_clip = rewards_config["agent_stay_at_target_reward_approach_speed_clip"]
+
+    # weight effort
     agent_weight_effort_target_value = rewards_config["agent_weight_effort_target_value"]
     agent_weight_effort_reward_scale = rewards_config["agent_weight_effort_reward_scale"]
     agent_weight_effort_max_value = rewards_config["agent_weight_effort_max_value"]
     
+    # time effort
     agent_time_effort_target_value = rewards_config["agent_time_effort_target_value"]
     agent_time_effort_reward_scale = rewards_config["agent_time_effort_reward_scale"]
     agent_time_effort_max_value = rewards_config["agent_time_effort_max_value"]
     
+    # space effort
     agent_space_effort_target_value = rewards_config["agent_space_effort_target_value"]
     agent_space_effort_reward_scale = rewards_config["agent_space_effort_reward_scale"]
     agent_space_effort_max_value = rewards_config["agent_space_effort_max_value"]
     
+    # flow effort
     agent_flow_effort_target_value = rewards_config["agent_flow_effort_target_value"]
     agent_flow_effort_reward_scale = rewards_config["agent_flow_effort_reward_scale"]
     agent_flow_effort_max_value = rewards_config["agent_flow_effort_max_value"]
@@ -338,12 +359,10 @@ agent.add_state(bodyVelState, "bodyVel")
 bodyTargetState = BodyTargetState()
 agent.add_state(bodyTargetState, "bodyTarget")
 
-# external control state - UPDATED TO 6 TO MATCH TRAINING
-# 0: move_dist weight scale toggle
-# 1: move_to_target weight scale toggle
-# 2 - 5: effort target values (weight, time, space, flow)
+# agent control state with following content
+# Four Laban polarity values
 controlState = CustomState()
-controlState.state = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float32)
+controlState.state = np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32)
 agent.add_state(controlState, "control")
 
 # agent alive state
@@ -356,8 +375,8 @@ agent.add_alive_state(aliveState, "alive")
 
 # agent stops being alive when its root link moves too fast - RESTORED TO MATCH TRAINING
 aliveState2 = MaxVelocityState()
-aliveState2.max_linear_speed = 50.0  # Increased for stability
-aliveState2.max_angular_speed = 200.0 # Increased for stability
+#aliveState2.max_linear_speed = 10.0
+#aliveState2.max_angular_speed = 100.0
 agent.add_alive_state(aliveState2, "alive2")
 
 # specify rewards
@@ -389,14 +408,19 @@ groundContactReward.ground_collision_cost = agent_ground_contact_cost
 
 bodyVelocityAlignmentReward = BodyVelocityAlignmentReward()
 bodyVelocityAlignmentReward.misalignment_cost = agent_body_misalignment_cost
+bodyVelocityAlignmentReward.speed_cap = float(agent_body_misalignment_speed_cap)
+bodyVelocityAlignmentReward.forward_axis = np.array(agent_body_misalignment_forward_axis, dtype=np.float32)
 bodyVelocityAlignmentReward.reward_scale = agent_body_misalignment_reward_scale
 
 moveDistanceReward = MoveDistanceReward()
+moveDistanceReward.move_distance_limit = agent_move_distance_reward_distance_limit
+moveDistanceReward.directionality_threshold = agent_move_distance_directionality_threshold
 moveDistanceReward.reward_scale  = agent_move_distance_reward_scale
 
 moveToTargetReward = MoveToTargetReward()
-moveToTargetReward.approach_scale = agent_move_to_target_reward_scale # FIXED TYPO HERE
-moveToTargetReward.stillness_scale = agent_stay_at_target_reward_scale # FIXED TYPO HERE
+moveToTargetReward.approach_speed_clip=agent_stay_at_target_reward_approach_speed_clip
+moveToTargetReward.approach_scale = agent_move_to_target_reward_scale
+moveToTargetReward.stillness_scale = agent_stay_at_target_reward_scale
 
 weightEffortReward = WeightEffortReward()
 weightEffortReward.reward_scale = agent_weight_effort_reward_scale
@@ -466,35 +490,101 @@ if load_replay_buffer:
     sac.load_replay_buffer(result_file_path, load_epoch)
     
 def randomise_rewards():
-    # 1. Handle Control State Values exactly as they are in train script
-    moveDistanceReward.reward_scale = random.choice([0.0, 1.0])
-    controlState.state[0] = moveDistanceReward.reward_scale
 
-    moveToTargetReward.approach_scale = random.choice([0.0, 1.0])
-    controlState.state[1] = moveToTargetReward.approach_scale
+    # Agent Control State
 
-    weight_t = random.choice([0.0, 1.0])
-    time_t = random.choice([0.0, 1.0])
-    space_t = random.choice([0.0, 1.0])
-    flow_t = random.choice([0.0, 1.0])
+    # Laban Effort Factors polarities
+    weight_polarity = random.choice([0.0, 1.0])
+    time_polarity = random.choice([0.0, 1.0])
+    space_polarity = random.choice([0.0, 1.0])
+    flow_polarity = random.choice([0.0, 1.0])
 
-    weightEffortReward.target_value = weight_t
-    timeEffortReward.target_value = time_t
-    spaceEffortReward.target_value = space_t
-    flowEffortReward.target_value = flow_t
+    weightEffortReward.target_value = weight_polarity
+    timeEffortReward.target_value = time_polarity
+    spaceEffortReward.target_value = space_polarity
+    flowEffortReward.target_value = flow_polarity
 
-    # Write targets directly to aligned controlState indices
-    controlState.state[2] = weight_t
-    controlState.state[3] = time_t
-    controlState.state[4] = space_t
-    controlState.state[5] = flow_t
+    controlState.state[0] = weight_polarity
+    controlState.state[1] = time_polarity
+    controlState.state[2] = space_polarity
+    controlState.state[3] = flow_polarity
 
-    # 2. Sample continuous preference weights for the objectives (Dirichlet distribution)
-    # Testing can use purely random Dirichlet, or you can hardcode this if you want to test specific efforts
+    # Multiobjective Weights
+
     num_objectives = len(env.rewards)
-    w = np.random.dirichlet(np.ones(num_objectives)).astype(np.float32)
+    w = np.zeros(num_objectives, dtype=np.float32)
+
+    # FORCE the agent to always care about physical constraints AND locomotion!
+    w[0] = 1.0  # Alive
+    w[1] = 1.0  # Joint
+    w[2] = 1.0  # FeetCollision
+    w[3] = 1.0  # GroundContact
+    w[4] = 1.0  # BodyVelocityAlignment
+
+    # randomize move distance and move to target importance levels
+    move_w = np.random.dirichlet(np.ones(2)).astype(np.float32)
+    w[5] = move_w[0]  # MoveDistance
+    w[6] = move_w[1]  # MoveToTarget
+
+    # randomize Laban Effort importance levels (indices 7, 8, 9, 10)
+    efforts_w = np.random.dirichlet(np.ones(4)).astype(np.float32)
+    w[7] = efforts_w[0] # weight effort importance
+    w[8] = efforts_w[1] # time effort importance
+    w[9] = efforts_w[2] # space effort importance
+    w[10] = efforts_w[3] # flow effort importance
+
+    """
+    print("weightEffortReward.target_value ",  weightEffortReward.target_value)
+    print("timeEffortReward.target_value ",  timeEffortReward.target_value)
+    print("spaceEffortReward.target_value ",  spaceEffortReward.target_value)
+    print("flowEffortReward.target_value ",  flowEffortReward.target_value)
+
+    print("controlState.state ",  controlState.state)
+    print("w ",  w)
+    """
 
     return w
+
+"""
+# debug version
+def randomise_rewards():
+
+    # Agent Control State
+
+    # Laban Effort Factors polarities
+    weight_polarity = 0.5
+    time_polarity = 0.5
+    space_polarity = 0.5
+    flow_polarity = 0.5
+
+    weightEffortReward.target_value = weight_polarity
+    timeEffortReward.target_value = time_polarity
+    spaceEffortReward.target_value = space_polarity
+    flowEffortReward.target_value = flow_polarity
+
+    controlState.state[0] = weight_polarity
+    controlState.state[1] = time_polarity
+    controlState.state[2] = space_polarity
+    controlState.state[3] = flow_polarity
+
+    # Multiobjective Weights
+
+    num_objectives = len(env.rewards)
+    w = np.zeros(num_objectives, dtype=np.float32)
+    w[0] = 1.0  # Alive
+    w[1] = 1.0  # Joint
+    w[2] = 1.0  # FeetCollision
+    w[3] = 1.0  # GroundContact
+    w[4] = 1.0  # BodyVelocityAlignment
+    w[5] = 1.0 # MoveDistance
+    w[6] = 0.0 # MoveToTarget
+    w[7] = 0.0 # WeightEffort
+    w[8] = 0.0 # TimeEffort
+    w[9] = 0.0 # SpaceEffort
+    w[10] = 0.0 # FlowEffort
+
+    return w
+"""
 
 # output gym render frames as gif
 def save_frames_as_gif(frames, path='./', filename='gym_animation.gif'):
@@ -522,8 +612,8 @@ def save_images_as_gif(images, path='./', filename='gym_animation.gif'):
     anim = animation.FuncAnimation(plt.gcf(), animate, frames = len(images), interval=50)
     anim.save(path + filename, writer='pillow', fps=60)
 
-def export_episode(env, sim_file, reward_file, value_file):
-    
+def export_episode(env, sim_file, reward_file, value_file, avg_reward_at_test_time=None):
+
     episode_rewards = {}
     episode_values = {}
     episode_values_orig = {}
@@ -535,13 +625,29 @@ def export_episode(env, sim_file, reward_file, value_file):
 
     sim_images = []
     randomise_target_pos()
-    
+
     # Initialize preference weights w
     w = randomise_rewards()
     o, d, ep_ret, ep_len = env.reset(), False, 0, 0
 
     target_velocity = np.array([0.0, 0.0])
-    base_target_speed = target_max_speed 
+
+    # Mirror training's threshold-gated ramp instead of forcing full speed.
+    # avg_reward_at_test_time should be the avg_reward the policy actually
+    # reached at the epoch being tested (e.g. the last value of avg_reward_list
+    # from training, or a value you pass in explicitly). If not provided,
+    # default to 0.0, which reproduces training's initial "stationary target"
+    # condition rather than silently assuming full speed.
+    if avg_reward_at_test_time is None:
+        avg_reward_at_test_time = 0.0
+
+    if avg_reward_at_test_time > target_move_reward_threshold:
+        base_target_speed = min(
+            target_max_speed,
+            (avg_reward_at_test_time - target_move_reward_threshold) * target_speed_increment
+        )
+    else:
+        base_target_speed = 0.0
 
     while not(d or (ep_len == max_ep_len)):
 
@@ -551,7 +657,7 @@ def export_episode(env, sim_file, reward_file, value_file):
 
         # Step the env (r_vec is now an array)
         o2, r_vec, d, _ = env.step(a)
-        
+
         # Calculate scalarized reward for printing/logging
         r_scalar = np.dot(r_vec, w)
         ep_ret += r_scalar
@@ -560,13 +666,12 @@ def export_episode(env, sim_file, reward_file, value_file):
         for reward, reward_name in zip(env.rewards, env.reward_names):
             episode_rewards[reward_name].append(reward.reward)
             episode_values[reward_name].append(reward.value)
-            # Make sure all reward scripts actually have orig_value initialized for this to work
             if hasattr(reward, 'orig_value'):
                 episode_values_orig[reward_name].append(reward.orig_value)
             else:
                 episode_values_orig[reward_name].append(reward.value)
 
-        # Update target position continuously
+        # Update target position continuously, same threshold-gated logic as training
         if base_target_speed > 0:
             if random.random() < 0.02 or np.linalg.norm(target_velocity) == 0:
                 rand_angle = random.uniform(0, 2 * math.pi)
@@ -577,7 +682,7 @@ def export_episode(env, sim_file, reward_file, value_file):
             new_y = current_target_pos[1] + target_velocity[1]
 
             if np.linalg.norm([new_x, new_y]) > target_max_center_dist:
-                target_velocity = -target_velocity 
+                target_velocity = -target_velocity
                 new_x = current_target_pos[0] + target_velocity[0]
                 new_y = current_target_pos[1] + target_velocity[1]
 
@@ -585,14 +690,13 @@ def export_episode(env, sim_file, reward_file, value_file):
 
         env.camera.look_at(env.agent.body.get_position())
         sim_images.append(env.render(mode="rgb_array"))
-        
+
         o = o2
 
-    save_frames_as_gif(sim_images, filename=sim_file + ".gif") 
+    save_frames_as_gif(sim_images, filename=sim_file + ".gif")
 
     plot_labels = list(episode_rewards.keys())
 
-    # Ensure plotting matches the lengths correctly
     plot_x = np.arange(len(episode_values["move_dist"]))
     plot_rewards_y = np.array(list(episode_rewards.values()))
     plot_rewards_y = plot_rewards_y[:, :-1]
@@ -605,6 +709,16 @@ def export_episode(env, sim_file, reward_file, value_file):
     PlotUtils.save_data_as_csv(plot_values_y, plot_labels, value_file + ".csv")
     PlotUtils.save_data_as_csv(plot_values_orig_y, plot_labels, value_file + "_orig.csv")
 
+
 # Run export
+# Pass the avg_reward the policy reached at the tested epoch, if known
+# (e.g. read from reward_history_<epochs>.csv saved during training),
+# so the target ramp matches what the policy actually experienced.
 for export_index in range(test_episode_count):
-    export_episode(env, "{}/sim_{}_{}".format(result_file_path, epochs, export_index), "{}/reward_{}_{}".format(result_file_path, epochs, export_index), "{}/value_{}_{}".format(result_file_path, epochs, export_index))
+    export_episode(
+        env,
+        "{}/sim_{}_{}".format(result_file_path, epochs, export_index),
+        "{}/reward_{}_{}".format(result_file_path, epochs, export_index),
+        "{}/value_{}_{}".format(result_file_path, epochs, export_index),
+        avg_reward_at_test_time=None  # set this to a real value once known
+    )
